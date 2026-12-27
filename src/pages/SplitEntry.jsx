@@ -9,21 +9,21 @@ export default function SplitEntry() {
 
   const leftClip =
     hovered === 'fullstack'
-      ? 'inset(0 36% 0 0)'
+      ? 'inset(0 42% 0 0)'
       : hovered === 'ml'
-        ? 'inset(0 64% 0 0)'
+        ? 'inset(0 58% 0 0)'
         : 'inset(0 50% 0 0)';
 
   const dividerLeft =
-    hovered === 'fullstack' ? '64%' : hovered === 'ml' ? '36%' : '50%';
+    hovered === 'fullstack' ? '58%' : hovered === 'ml' ? '42%' : '50%';
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#060911] select-none">
-      {/* RIGHT LAYER — ML / AI DEV (Dark Neural Terminal) */}
+      {/* RIGHT LAYER — ML / AI DEV (Desktop only; mobile uses stacked cards below) */}
       <div
         onMouseEnter={() => setHovered('ml')}
         onMouseLeave={() => setHovered(null)}
-        className="absolute inset-0 flex flex-col justify-center bg-[#030806] text-zinc-100 scanlines"
+        className="absolute inset-0 hidden flex-col justify-center bg-[#030806] text-zinc-100 scanlines md:flex"
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -32,15 +32,19 @@ export default function SplitEntry() {
               'radial-gradient(circle at 75% 40%, rgba(0, 255, 136, 0.16), transparent 50%)',
           }}
         />
-        <div className="relative ml-auto flex w-full flex-col items-start px-8 md:w-1/2 md:px-14 lg:px-20">
+        <div
+          className={`relative ml-auto flex w-1/2 flex-col items-start px-12 transition-all duration-300 lg:px-20 ${
+            hovered === 'fullstack' ? 'translate-x-12 opacity-40' : 'translate-x-0 opacity-100'
+          }`}
+        >
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-neon/30 bg-neon/10 px-3 py-1 font-mono text-xs text-neon">
             <BrainCircuit className="h-3.5 w-3.5" />
             TRACK 02 // ML &amp; AI DEV
           </span>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-5xl">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-white lg:text-5xl">
             ML / AI <span className="text-neon">Engineer</span>
           </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400 md:text-base">
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400 lg:text-base">
             Computer vision, YOLOv8 object/pose detection, OpenCV pipelines,
             and Scikit-learn data science workflows.
           </p>
@@ -64,7 +68,7 @@ export default function SplitEntry() {
         </div>
       </div>
 
-      {/* LEFT LAYER — FULL-STACK DEV (Light Grid) */}
+      {/* LEFT LAYER — FULL-STACK DEV (Light Grid, Desktop only) */}
       <div
         onMouseEnter={() => setHovered('fullstack')}
         onMouseLeave={() => setHovered(null)}
@@ -74,15 +78,19 @@ export default function SplitEntry() {
         }}
         className="light-grid-bg absolute inset-0 z-10 hidden flex-col justify-center text-zinc-900 md:flex"
       >
-        <div className="flex w-1/2 flex-col items-start px-14 lg:px-20">
+        <div
+          className={`flex w-1/2 flex-col items-start px-12 transition-all duration-300 lg:px-20 ${
+            hovered === 'ml' ? '-translate-x-12 opacity-40' : 'translate-x-0 opacity-100'
+          }`}
+        >
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-3 py-1 font-mono text-xs font-semibold text-zinc-700">
             <Code2 className="h-3.5 w-3.5" />
             TRACK 01 // FULL-STACK DEV
           </span>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-950 md:text-5xl">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-zinc-950 lg:text-5xl">
             Full-Stack <span className="text-emerald-600">Developer</span>
           </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-600 md:text-base">
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-600 lg:text-base">
             MERN stack applications, TypeScript dashboards, JWT-secured REST
             APIs, and responsive interfaces built for real users.
           </p>
@@ -107,7 +115,7 @@ export default function SplitEntry() {
       </div>
 
       {/* MOBILE STACKED CARD FALLBACK */}
-      <div className="relative z-20 flex h-full flex-col justify-between p-6 md:hidden">
+      <div className="relative z-20 flex h-full flex-col justify-between bg-[#030806] p-5 scanlines md:hidden">
         <div className="rounded-xl border border-zinc-300 bg-white/95 p-5 text-zinc-900 shadow-lg">
           <span className="font-mono text-[11px] font-bold text-emerald-700">
             TRACK 01 // FULL-STACK DEV

@@ -42,14 +42,35 @@ const TRACK_LABELS = {
   ml: 'ML / AI Dev',
 };
 
-function NavRollLink({ href, label }) {
+const TRACK_SHORT = {
+  all: 'All',
+  fullstack: 'Full-Stack',
+  ml: 'ML / AI',
+};
+
+function scrollToSection(id) {
+  if (id === 'top') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function NavRollLink({ sectionId, label }) {
   return (
-    <a href={href} className="nav-roll hover:text-neon">
+    <button
+      type="button"
+      onClick={() => scrollToSection(sectionId)}
+      className="nav-roll cursor-pointer hover:text-neon"
+    >
       <span>
         <span className="block">{label}</span>
         <span className="block text-neon">{label}</span>
       </span>
-    </a>
+    </button>
   );
 }
 
@@ -92,6 +113,16 @@ export default function WebPortfolio() {
     return () => clearInterval(id);
   }, []);
 
+  // Close certificate modal on Escape key
+  useEffect(() => {
+    if (!activeCert) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setActiveCert(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeCert]);
+
   const handleTrackChange = (track) => {
     setActiveTrack(track);
     setSearchParams(track === 'all' ? {} : { track });
@@ -103,10 +134,7 @@ export default function WebPortfolio() {
   const visibleProjects = useMemo(() => {
     const base = showAllWorks ? projects : projects.filter((p) => p.featured);
     if (activeTrack === 'all') return base;
-    return [
-      ...base.filter((p) => p.category === activeTrack),
-      ...base.filter((p) => p.category !== activeTrack),
-    ];
+    return base.filter((p) => p.category === activeTrack);
   }, [activeTrack, showAllWorks]);
 
   const filteredCerts = useMemo(() => {
@@ -144,17 +172,20 @@ export default function WebPortfolio() {
       mm.add('(min-width: 1024px)', () => {
         if (showAllWorks || !workSectionRef.current || !workTrackRef.current) return;
         const trackEl = workTrackRef.current;
-        const distance = trackEl.scrollWidth - workSectionRef.current.offsetWidth;
+        const viewportEl = workSectionRef.current;
+        const distance = trackEl.scrollWidth - viewportEl.clientWidth;
         if (distance <= 40) return;
 
         gsap.to(trackEl, {
           x: -distance,
           ease: 'none',
           scrollTrigger: {
-            trigger: workSectionRef.current,
+            trigger: viewportEl,
             pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
             scrub: 0.8,
-            start: 'top 100px',
+            start: 'top 80px',
             end: () => `+=${distance}`,
             invalidateOnRefresh: true,
           },
@@ -163,7 +194,11 @@ export default function WebPortfolio() {
 
       return () => mm.revert();
     },
-    { scope: containerRef, dependencies: [showAllWorks, activeTrack] }
+    {
+      scope: containerRef,
+      dependencies: [showAllWorks, activeTrack, visibleProjects.length],
+      revertOnUpdate: true,
+    }
   );
 
   const handleFormSubmit = async (e) => {
@@ -204,37 +239,43 @@ export default function WebPortfolio() {
 
       {/* HEADER */}
       <header className="sticky top-0 z-40 border-b border-neon/15 bg-obsidian/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
-          <a href="#top" className="flex items-center gap-2.5 font-display text-sm font-bold tracking-wider">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+          <button
+            type="button"
+            onClick={() => scrollToSection('top')}
+            className="flex items-center gap-2.5 font-display text-sm font-bold tracking-wider"
+          >
             <span className="grid h-8 w-8 place-items-center rounded border border-neon/50 bg-neon/10 text-neon">
               {profile.initials}
             </span>
             <span className="hidden sm:inline">AKARSH</span>
-          </a>
+          </button>
 
           <nav className="hidden items-center gap-6 font-mono text-xs uppercase tracking-wider text-zinc-400 md:flex">
-            <NavRollLink href="#about" label="ABOUT" />
-            <NavRollLink href="#what-i-do" label="TRACKS" />
-            <NavRollLink href="#work" label="WORK" />
-            <NavRollLink href="#skills" label="SKILLS" />
-            <NavRollLink href="#certificates" label="CERTS" />
-            <NavRollLink href="#contact" label="CONTACT" />
+            <NavRollLink sectionId="about" label="ABOUT" />
+            <NavRollLink sectionId="what-i-do" label="TRACKS" />
+            <NavRollLink sectionId="work" label="WORK" />
+            <NavRollLink sectionId="skills" label="SKILLS" />
+            <NavRollLink sectionId="certificates" label="CERTS" />
+            <NavRollLink sectionId="contact" label="CONTACT" />
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="hidden rounded-lg border border-zinc-800 bg-surface p-0.5 font-mono text-[11px] sm:flex">
-              {Object.entries(TRACK_LABELS).map(([key, label]) => (
+            {/* TRACK SWITCHER (VISIBLE ON ALL SCREENS) */}
+            <div className="flex rounded-lg border border-zinc-800 bg-surface p-0.5 font-mono text-[11px]">
+              {Object.entries(TRACK_SHORT).map(([key, shortLabel]) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => handleTrackChange(key)}
-                  className={`rounded-md px-2.5 py-1 transition ${
+                  className={`rounded-md px-2 py-1 transition sm:px-2.5 ${
                     activeTrack === key
                       ? 'bg-neon font-bold text-obsidian'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  {label}
+                  <span className="sm:hidden">{shortLabel}</span>
+                  <span className="hidden sm:inline">{TRACK_LABELS[key]}</span>
                 </button>
               ))}
             </div>
@@ -242,6 +283,7 @@ export default function WebPortfolio() {
             <Link
               to="/"
               title="Back to Split Screen"
+              aria-label="Back to Split Screen"
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-2.5 py-1.5 font-mono text-xs text-zinc-300 hover:border-neon hover:text-neon"
             >
               <Split className="h-3.5 w-3.5" />
@@ -322,18 +364,20 @@ export default function WebPortfolio() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#work"
+              <button
+                type="button"
+                onClick={() => scrollToSection('work')}
                 className="chamfer-btn inline-flex items-center gap-2 bg-neon px-6 py-3 font-mono text-sm font-bold text-obsidian shadow-[0_0_24px_rgba(0,255,136,0.28)] transition hover:bg-mint"
               >
                 VIEW WORK
-              </a>
-              <a
-                href="#contact"
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('contact')}
                 className="chamfer-btn inline-flex items-center gap-2 border border-neon/50 bg-surface px-6 py-3 font-mono text-sm font-bold text-neon transition hover:bg-neon/10"
               >
                 HIRE ME
-              </a>
+              </button>
             </div>
 
             <div className="mt-7 flex items-center gap-4 font-mono text-xs text-zinc-400 xl:hidden">
@@ -383,8 +427,10 @@ export default function WebPortfolio() {
         {/* STATS STRIP */}
         <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800 md:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.label} className="bg-surface p-6 transition hover:bg-obsidian">
-              <div className="font-display text-3xl font-bold text-neon">{s.value}</div>
+            <div key={s.label} className="bg-surface p-5 transition hover:bg-obsidian sm:p-6">
+              <div className="font-display text-2xl font-bold whitespace-nowrap text-neon sm:text-3xl">
+                {s.value}
+              </div>
               <div className="mt-1 font-mono text-xs text-zinc-400">{s.label}</div>
             </div>
           ))}
@@ -425,6 +471,7 @@ export default function WebPortfolio() {
                   <button
                     type="button"
                     onClick={() => setOpenAccordion(isOpen ? null : t.id)}
+                    aria-expanded={isOpen}
                     className="flex w-full items-start justify-between gap-4 text-left"
                   >
                     <div>
@@ -472,7 +519,6 @@ export default function WebPortfolio() {
           />
 
           <div ref={timelineWrapRef} className="relative mt-8 space-y-5 border-l border-neon/30 pl-6">
-            {/* Scroll-linked glowing tracker dot */}
             <span
               ref={timelineDotRef}
               aria-hidden="true"
@@ -495,7 +541,7 @@ export default function WebPortfolio() {
         </section>
 
         {/* PROJECTS (PINNED HORIZONTAL ON DESKTOP FOR FEATURED, GRID FOR ALL) */}
-        <section id="work" ref={workSectionRef} className="overflow-hidden py-16">
+        <section id="work" ref={workSectionRef} className="py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-neon">
@@ -525,79 +571,81 @@ export default function WebPortfolio() {
             </div>
           </div>
 
-          <div
-            ref={workTrackRef}
-            className={`mt-8 ${
-              showAllWorks
-                ? 'grid gap-6 md:grid-cols-2'
-                : 'grid gap-6 md:grid-cols-2 lg:flex lg:w-max lg:gap-6'
-            }`}
-          >
-            {visibleProjects.map((project) => (
-              <article
-                key={project.id}
-                className={`flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-surface transition hover:border-neon/50 ${
-                  showAllWorks ? '' : 'lg:w-[440px] lg:shrink-0'
-                }`}
-              >
-                {project.image ? (
-                  <div className="aspect-video overflow-hidden border-b border-zinc-800 bg-obsidian">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top transition duration-500 hover:scale-105"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex aspect-video items-center justify-center border-b border-zinc-800 bg-obsidian/80 p-6 font-mono text-xs text-zinc-500">
-                    <div className="text-center">
-                      <span className="text-neon">{project.num}</span> · {project.badge}
+          <div className="mt-8 overflow-hidden">
+            <div
+              ref={workTrackRef}
+              className={
+                showAllWorks || visibleProjects.length <= 2
+                  ? 'grid gap-6 md:grid-cols-2'
+                  : 'grid gap-6 md:grid-cols-2 lg:flex lg:w-max lg:gap-6'
+              }
+            >
+              {visibleProjects.map((project) => (
+                <article
+                  key={project.id}
+                  className={`flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-surface transition hover:border-neon/50 ${
+                    showAllWorks || visibleProjects.length <= 2 ? '' : 'lg:w-[440px] lg:shrink-0'
+                  }`}
+                >
+                  {project.image ? (
+                    <div className="aspect-video overflow-hidden border-b border-zinc-800 bg-obsidian">
+                      <img
+                        src={project.image}
+                        alt={project.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top transition duration-500 hover:scale-105"
+                      />
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="flex aspect-video items-center justify-center border-b border-zinc-800 bg-obsidian/80 p-6 font-mono text-xs text-zinc-500">
+                      <div className="text-center">
+                        <span className="text-neon">{project.num}</span> · {project.badge}
+                      </div>
+                    </div>
+                  )}
 
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-2 font-mono text-xs">
-                    <span className="text-neon">{project.badge}</span>
-                    <span className="rounded border border-zinc-700 px-2 py-0.5 text-[10px] uppercase text-zinc-400">
-                      {project.category === 'ml' ? 'ML / AI' : 'Full-Stack'}
-                    </span>
-                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                      <span className="text-neon">{project.badge}</span>
+                      <span className="rounded border border-zinc-700 px-2 py-0.5 text-[10px] uppercase text-zinc-400">
+                        {project.category === 'ml' ? 'ML / AI' : 'Full-Stack'}
+                      </span>
+                    </div>
 
-                  <h3 className="mt-2 font-display text-xl font-bold text-white">
-                    {project.title}
-                  </h3>
+                    <h3 className="mt-2 font-display text-xl font-bold text-white">
+                      {project.title}
+                    </h3>
 
-                  <ul className="mt-3 flex-1 list-disc space-y-1.5 pl-4 text-sm text-zinc-400">
-                    {project.bullets.map((b) => (
-                      <li key={b}>{b}</li>
-                    ))}
-                  </ul>
+                    <ul className="mt-3 flex-1 list-disc space-y-1.5 pl-4 text-sm text-zinc-400">
+                      {project.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
 
-                  <div className="mt-5 flex flex-wrap gap-3 border-t border-zinc-800 pt-4 font-mono text-xs">
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-zinc-200 hover:text-neon"
-                    >
-                      <Github className="h-3.5 w-3.5" /> Source Code
-                    </a>
-                    {project.live && (
+                    <div className="mt-5 flex flex-wrap gap-3 border-t border-zinc-800 pt-4 font-mono text-xs">
                       <a
-                        href={project.live}
+                        href={project.github}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-neon hover:underline"
+                        className="inline-flex items-center gap-1.5 text-zinc-200 hover:text-neon"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" /> Live Demo
+                        <Github className="h-3.5 w-3.5" /> Source Code
                       </a>
-                    )}
+                      {project.live && (
+                        <a
+                          href={project.live}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-neon hover:underline"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" /> Live Demo
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
           </div>
 
           <div className="mt-8 text-center">
@@ -643,6 +691,7 @@ export default function WebPortfolio() {
                 value={certSearch}
                 onChange={(e) => setCertSearch(e.target.value)}
                 placeholder="grep certificates..."
+                aria-label="Search certificates"
                 className="w-full rounded-lg border border-zinc-800 bg-surface py-2 pr-3 pl-9 font-mono text-xs text-zinc-200 outline-none focus:border-neon"
               />
             </div>
@@ -825,7 +874,13 @@ export default function WebPortfolio() {
           <span>© 2026 {profile.name} · Greater Noida, India</span>
           <div className="flex gap-4">
             <Link to="/" className="hover:text-neon">Split Screen</Link>
-            <a href="#top" className="hover:text-neon">Back to top ↑</a>
+            <button
+              type="button"
+              onClick={() => scrollToSection('top')}
+              className="hover:text-neon"
+            >
+              Back to top ↑
+            </button>
           </div>
         </div>
       </footer>
@@ -833,6 +888,9 @@ export default function WebPortfolio() {
       {/* CERTIFICATE PREVIEW MODAL */}
       {activeCert && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeCert.title}
           onClick={() => setActiveCert(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
         >
@@ -852,6 +910,7 @@ export default function WebPortfolio() {
               <button
                 type="button"
                 onClick={() => setActiveCert(null)}
+                aria-label="Close certificate preview"
                 className="rounded p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white"
               >
                 <X className="h-5 w-5" />

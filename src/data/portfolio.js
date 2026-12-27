@@ -110,7 +110,6 @@ export const projects = [
     category: 'fullstack',
     badge: 'MERN Stack · JWT · Razorpay',
     image: './assets/projects/appointy-live.png',
-    fallbackImage: './assets/projects/appointy.png',
     github: 'https://github.com/iamakarsh/Appointy---Doctor-Appointment-Web-App',
     live: null,
     featured: true,

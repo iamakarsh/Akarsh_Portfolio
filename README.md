@@ -1,95 +1,75 @@
-# Personal Portfolio Website
+# Personal Portfolio Website — Akarsh Pratap Singh
 
-A modern, responsive, and interactive portfolio website for **Akarsh Pratap Singh**, a B.Tech Computer Science Engineering student specializing in Artificial Intelligence. This portfolio showcases my projects, technical skills, education, experience, resume, and contact details with a smooth and visually engaging user interface.
+A modern, dual-track **Full-Stack & ML/AI Developer** portfolio built with **React, Vite, Tailwind CSS, and GSAP**. Inspired by cyber-terminal aesthetics, it opens with an interactive **Full-Stack Dev vs. ML / AI Dev** split-screen selector and flows into a dark obsidian (`#030806`) & neon emerald (`#00ff88`) single-page experience.
 
 ## Live Demo
 
-[View Portfolio Website](https://iamakarsh.github.io/Personal-Portfolio-Website/)
+**Vercel:** [https://akarsh-portfolio-roan.vercel.app/](https://akarsh-portfolio-roan.vercel.app/)
 
+## Key Features
 
-## Features
-
-- Fully responsive design for desktop, tablet, and mobile
-- Dark and light mode toggle
-- Smooth scrolling navigation
-- Animated typing effect for roles
-- Interactive horizontal project carousel
-- Project cards with modern preview images
-- Hover effects on buttons, skills, cards, and links
-- Scroll-based reveal animations
-- Animated canvas background
-- Resume download option
-- Clean contact section with GitHub, LinkedIn, and email
+- **VS Split-Screen Entry:** Interactive `Full-Stack Developer` vs. `ML / AI Developer` chooser (`/`), plus a combined portfolio track switcher in the navbar.
+- **Cyber-Terminal Aesthetic & Motion:** Subtle CRT scanlines, custom glowing cursor, double-text hover-roll navigation, scramble-text section headings, and scroll-scrubbed timeline progress.
+- **Pinned Projects Showcase:** Desktop GSAP horizontal scroll-pinned showcase featuring **Appointy**, **Vision Detection Studio**, **Newtonite Ops**, **SIH-CargoConnect**, **Sundown Studio Recreation**, and **Memory Card Game**, with a toggle to view all repositories.
+- **Interactive 3D Tech Stack Globe:** Draggable 3D spherical skill cloud synced on hover with a terminal module inspector (`akarsh@dev: ~/skills`).
+- **Searchable Certifications Gallery:** Filterable credentials (`Internships`, `DSA & SQL`, `Python`) with a click-to-preview modal for PDFs and PNGs.
+- **Terminal Contact Form:** Wired to Formspree (`~/contact — new-message.sh`) alongside GitHub, LinkedIn, Email, and resume download.
 
 ## Tech Stack
 
-- HTML5
-- CSS3
-- JavaScript
-- GitHub Pages
+- **Frontend:** React 19, Vite, Tailwind CSS, React Router (`HashRouter`)
+- **Animations & UI:** GSAP (`ScrollTrigger`, `@gsap/react`), `react-fast-marquee`, `lucide-react`
+- **Forms:** Formspree
 
-## Website Sections
-
-- Home
-- About
-- Projects
-- Skills
-- Education & Experience
-- Contact
-
-## Projects Showcased
-
-### Face Recognition System
-
-A real-time face recognition project using Python, OpenCV, and machine learning concepts.
-
-### Appointy - Doctor Appointment System
-
-A MERN stack doctor appointment booking application with role-based access for patients, doctors, and admins.
-
-### Smart Loading Vehicle System
-
-A Java-based logistics project designed to reduce empty return trips by assigning return-trip cargo to delivery vehicles.
-
-### Bus Management System
-
-A Java OOP-based management system for handling bus records, routes, and operational details.
-
-### Bank Management System
-
-A Java-based banking workflow project for account and transaction-style operations.
-
-## Folder Structure
+## Project Structure
 
 ```text
 Personal-Portfolio-Website/
-│
+├── public/
+│   └── assets/
+│       ├── akarsh-photo.jpg
+│       ├── AkarshResume.pdf
+│       ├── certs/               # Internship & course certificates (PDF / PNG)
+│       └── projects/            # Project preview screenshots
+├── src/
+│   ├── components/
+│   │   ├── CornerCard.jsx
+│   │   ├── CustomCursor.jsx
+│   │   ├── ScrambleHeading.jsx
+│   │   ├── SocialMarquee.jsx
+│   │   └── TechGlobe.jsx
+│   ├── data/
+│   │   └── portfolio.js         # Centralized profile, projects, skills & certs data
+│   ├── hooks/
+│   │   └── useTextScramble.js
+│   ├── pages/
+│   │   ├── SplitEntry.jsx       # Full-Stack vs ML/AI split-screen selector
+│   │   └── WebPortfolio.jsx     # Main portfolio view
+│   ├── styles/
+│   │   └── index.css
+│   ├── App.jsx
+│   └── main.jsx
 ├── index.html
-├── styles.css
-├── script.js
-│
-├── assets/
-│   ├── AkarshResume.pdf
-│   ├── akarsh-photo.jpg
-│   │
-│   └── projects/
-│       ├── appointy.png
-│       ├── bank-management.png
-│       ├── bus-management.png
-│       ├── face-recognition.png
-│       └── smart-loading-vehicle.png
-│
-└── README.md
+├── package.json
+├── tailwind.config.js
+└── vite.config.js
 ```
 
-**Deployment URL:**  
-[https://iamakarsh.github.io/Personal-Portfolio-Website/](https://iamakarsh.github.io/Personal-Portfolio-Website/)
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+```
 
 ## Contact
 
-**Akarsh Pratap Singh**
-
 - **GitHub:** [github.com/iamakarsh](https://github.com/iamakarsh)
-- **LinkedIn:** [linkedin.com/in/akarsh-pratap-singh](https://www.linkedin.com/in/akarsh-pratap-singh-0b0142295)
+- **LinkedIn:** [linkedin.com/in/iamakarsh](https://www.linkedin.com/in/iamakarsh)
 - **Email:** [akarshpratapsingh9@gmail.com](mailto:akarshpratapsingh9@gmail.com)
-
